@@ -1,0 +1,216 @@
+{
+ "@context": {
+  "@version": 1.1,
+  "wn": "https://witnessability.io/ns/wn#",
+  "prov": "http://www.w3.org/ns/prov#",
+  "xsd": "http://www.w3.org/2001/XMLSchema#",
+  "Diagram": "wn:Diagram",
+  "Band": "wn:Band",
+  "Boundary": "wn:Boundary",
+  "ObservationPoint": "wn:ObservationPoint",
+  "Record": "wn:Record",
+  "Claim": "wn:Claim",
+  "Finding": "wn:Finding",
+  "Ceiling": "wn:Ceiling",
+  "Tie": "wn:Tie",
+  "Coverage": "wn:Coverage",
+  "Downgrade": "wn:Downgrade",
+  "Premise": "wn:Premise",
+  "Appraisal": "wn:Appraisal",
+  "Evaluator": "wn:Evaluator",
+  "title": "wn:title",
+  "sourceFormat": "wn:sourceFormat",
+  "action": "wn:action",
+  "label": "wn:label",
+  "text": "wn:text",
+  "kind": "wn:kind",
+  "tag": "wn:tag",
+  "note": "wn:note",
+  "rank": {
+   "@id": "wn:rank",
+   "@type": "xsd:integer"
+  },
+  "wmType": "wn:wmType",
+  "inDiagram": {
+   "@id": "wn:inDiagram",
+   "@type": "@id"
+  },
+  "evaluatedSet": {
+   "@id": "wn:evaluatedSet",
+   "@type": "@id",
+   "@container": "@set"
+  },
+  "inBand": {
+   "@id": "wn:inBand",
+   "@type": "@id"
+  },
+  "onBoundary": {
+   "@id": "wn:onBoundary",
+   "@type": "@id"
+  },
+  "producedAt": {
+   "@id": "wn:producedAt",
+   "@type": "@id"
+  },
+  "assertedAt": {
+   "@id": "wn:assertedAt",
+   "@type": "@id"
+  },
+  "form": {
+   "@id": "wn:form",
+   "@type": "@vocab"
+  },
+  "grounding": {
+   "@id": "wn:grounding",
+   "@type": "@vocab"
+  },
+  "state": {
+   "@id": "wn:state",
+   "@type": "@vocab"
+  },
+  "observed": {
+   "@id": "wn:observed",
+   "@type": "xsd:boolean"
+  },
+  "position": {
+   "@id": "wn:position",
+   "@type": "xsd:integer"
+  },
+  "enforcement": {
+   "@id": "wn:enforcement",
+   "@type": "xsd:boolean"
+  },
+  "established": {
+   "@id": "wn:established",
+   "@type": "xsd:boolean"
+  },
+  "limit": {
+   "@id": "wn:limit",
+   "@type": "xsd:boolean"
+  },
+  "reliance": {
+   "@id": "wn:reliance",
+   "@type": "xsd:boolean"
+  },
+  "offers": {
+   "@id": "wn:offers",
+   "@type": "@id",
+   "@container": "@set"
+  },
+  "forClaim": {
+   "@id": "wn:forClaim",
+   "@type": "@id"
+  },
+  "premise": {
+   "@id": "wn:premise",
+   "@type": "@id",
+   "@container": "@set"
+  },
+  "threshold": "wn:threshold",
+  "thresholdK": {
+   "@id": "wn:thresholdK",
+   "@type": "xsd:integer"
+  },
+  "thresholdN": {
+   "@id": "wn:thresholdN",
+   "@type": "xsd:integer"
+  },
+  "thresholdT": {
+   "@id": "wn:thresholdT",
+   "@type": "xsd:integer"
+  },
+  "ofBoundary": {
+   "@id": "wn:ofBoundary",
+   "@type": "@id"
+  },
+  "directlyAbove": {
+   "@id": "wn:directlyAbove",
+   "@type": "@id"
+  },
+  "ceilingPremise": {
+   "@id": "wn:ceilingPremise",
+   "@type": "@id",
+   "@container": "@set"
+  },
+  "between": {
+   "@id": "wn:between",
+   "@type": "@id",
+   "@container": "@set"
+  },
+  "channel": {
+   "@id": "wn:channel",
+   "@container": "@set"
+  },
+  "interval": "wn:interval",
+  "cutoff": "wn:cutoff",
+  "fromClaim": {
+   "@id": "wn:fromClaim",
+   "@type": "@id"
+  },
+  "toClaim": {
+   "@id": "wn:toClaim",
+   "@type": "@id"
+  },
+  "notEvaluatedItem": {
+   "@id": "wn:notEvaluatedItem",
+   "@container": "@set"
+  },
+  "kindOrder": {
+   "@id": "wn:kindOrder",
+   "@container": "@list"
+  },
+  "Supported": "wn:Supported",
+  "Unsupported": "wn:Unsupported",
+  "NotEvaluated": "wn:NotEvaluated",
+  "Refuted": "wn:Refuted",
+  "AssertedOnly": "wn:AssertedOnly",
+  "Attributed": "wn:Attributed",
+  "Attested": "wn:Attested",
+  "GroundingNotEvaluated": "wn:GroundingNotEvaluated",
+  "RecordForm": "wn:RecordForm",
+  "AssertionForm": "wn:AssertionForm",
+  "AbsentForm": "wn:AbsentForm",
+  "generator": "wn:generator",
+  "wasGeneratedBy": {
+   "@id": "prov:wasGeneratedBy",
+   "@type": "@id"
+  },
+  "used": {
+   "@id": "prov:used",
+   "@type": "@id",
+   "@container": "@set"
+  },
+  "wasAssociatedWith": {
+   "@id": "prov:wasAssociatedWith",
+   "@type": "@id"
+  },
+  "CounterEvidence": "wn:CounterEvidence",
+  "countering": {
+   "@id": "wn:countering",
+   "@type": "@id"
+  },
+  "againstClaim": {
+   "@id": "wn:againstClaim",
+   "@type": "@id"
+  },
+  "counterStatus": {
+   "@id": "wn:counterStatus",
+   "@type": "@vocab"
+  },
+  "counterPremise": {
+   "@id": "wn:counterPremise",
+   "@type": "@id",
+   "@container": "@set"
+  },
+  "CounterNotEvaluated": "wn:CounterNotEvaluated",
+  "ResolvedNoDefeat": "wn:ResolvedNoDefeat",
+  "UnresolvedMaterial": "wn:UnresolvedMaterial",
+  "Defeating": "wn:Defeating",
+  "Verdict": "wn:Verdict",
+  "verdictFor": {
+   "@id": "wn:verdictFor",
+   "@type": "@id"
+  },
+  "verdictValue": "wn:verdictValue"
+ }
+}

@@ -1,0 +1,46 @@
+{
+  "wn": "0.7",
+  "title": "Submission received / decision issued",
+  "action": "An applicant submits a noticeboard request under reference NB-42.",
+  "evaluator": "Applicant's records clerk (fictional)",
+  "bands": [
+    {
+      "id": "intake-operator",
+      "label": "Noticeboard intake office",
+      "boundaries": [
+        {
+          "id": "intake",
+          "label": "Submission register",
+          "grounding": "attributed",
+          "points": [
+            {
+              "id": "entry-written",
+              "observed": true,
+              "records": [
+                {"id": "ack", "label": "Intake receipt NB-42"}
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {"id": "extra-office", "label": "Additional office", "boundaries": []}
+  ],
+  "claims": [
+    {"id": "received", "kind": "receipt", "text": "The office received NB-42."},
+    {"id": "issued", "kind": "decision", "text": "A decision was issued on NB-42."}
+  ],
+  "arrows": [
+    {"from": "ack", "to": "received", "state": "supported", "premises": ["P1", "P2"]},
+    {"from": "ack", "to": "issued", "state": "unsupported", "premises": ["P3"]}
+  ],
+  "premises": [
+    {"id": "P1", "text": "The clerk accepts the intake office's identity and attributes the receipt and register description to it."},
+    {"id": "P2", "text": "The receipt names NB-42 and is emitted only after the register accepts that submission."},
+    {"id": "P3", "text": "The receipt records intake only. A decision is issued in a separate process, for which the clerk has no record."}
+  ],
+  "scope": {
+    "materials": ["ack"],
+    "claims": ["received", "issued"]
+  }
+}
