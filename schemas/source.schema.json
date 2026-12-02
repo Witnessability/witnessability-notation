@@ -1,0 +1,283 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://witnessability.io/ns/wn/source.schema.json",
+  "title": "Witnessability Notation source (wn 0.1, 0.2, 0.4, 0.5, 0.6 and 0.7)",
+  "$comment": "Dedicated to the public domain under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/), as the notation's vocabulary and shapes are (Specification v0.5 §13, erratum E-16). Witnessability Notation, witnessability.io.",
+  "description": "The structure of one diagram source (Specification §12, Source format): fields, types, closed value sets, required fields, shapes, and the rules of §6 that depend on the source version alone. Since generator 0.9.0 the reference checker applies this schema itself, to the source as written and before any value is read, on every entry (WF-28): it is the one structural contract of the format, and `wn check --schema` adds the reading of the `jsonschema` library as a second implementation. Rules that need references between parts of the document or arithmetic over it (ids, ranks, ceilings, downgrades, a threshold against the picture, bands) stay with the rules of the checker.",
+  "type": "object",
+  "required": ["wn"],
+  "additionalProperties": false,
+  "properties": {
+    "wn": {"description": "Source version (WF-14). A string: 0.10 would read as 0.1 if it were a number.", "type": "string", "enum": ["0.1", "0.2", "0.4", "0.5", "0.6", "0.7"]},
+    "title": {"description": "The figure's name, its accessible name in the SVG. Non-blank when given (WF-28, v0.10); a figure for publication has one (the checker's: publication mode).", "type": "string", "pattern": "\\S"},
+    "action": {"description": "The action the claims are about. Non-blank when given (WF-28, v0.10).", "type": "string", "pattern": "\\S"},
+    "kinds": {"description": "Explicit order of claim kinds (G-4).", "type": "array", "items": {"$ref": "#/$defs/name"}},
+    "bands": {"type": "array", "items": {"$ref": "#/$defs/band"}},
+    "claims": {"type": "array", "items": {"$ref": "#/$defs/claim"}},
+    "arrows": {"type": "array", "items": {"$ref": "#/$defs/arrow"}},
+    "ceilings": {"type": "array", "items": {"$ref": "#/$defs/ceiling"}},
+    "ties": {"type": "array", "items": {"$ref": "#/$defs/tie"}},
+    "coverage": {"type": "array", "items": {"$ref": "#/$defs/coverage"}},
+    "downgrade": {"type": "array", "items": {"$ref": "#/$defs/downgrade"}},
+    "premises": {"type": "array", "items": {"$ref": "#/$defs/premise"}},
+    "evaluator": {"type": "string", "pattern": "\\S"},
+    "evaluated_set": {"type": "array", "items": {"$ref": "#/$defs/id"}},
+    "not_evaluated": {"type": "array", "items": {"type": "string", "pattern": "\\S"}},
+    "reliance": {"type": "boolean"},
+    "verdicts": {"description": "v0.6 (WF-25): WEXP's verdict on a claim, a line of the premises block, never drawn as a mark; one per claim. v0.7 (WF-26): the line names the appraisal it projects and the typed asserted claim.", "type": "array", "items": {"$ref": "#/$defs/verdict"}},
+    "scope": {"$ref": "#/$defs/scope"},
+    "appraisals": {"description": "v0.7 (WF-26): the WEXP appraisals the verdict lines project.", "type": "array", "items": {"$ref": "#/$defs/appraisal"}},
+    "reports": {"description": "v0.7 (WF-27): separately established findings that arrows can name as their source.", "type": "array", "items": {"$ref": "#/$defs/report"}}
+  },
+  "patternProperties": {"^x-": {"description": "v0.6 (WF-24): an extension field, which every reader ignores; it is allowed wherever the format closes an object."}},
+  "allOf": [
+    {
+      "$comment": "Sources before 0.6: no verdict line (WF-25).",
+      "if": {"properties": {"wn": {"enum": ["0.1", "0.2", "0.4", "0.5"]}}, "required": ["wn"]},
+      "then": {"not": {"required": ["verdicts"]}}
+    },
+    {
+      "$comment": "Sources before 0.7: no typed scope, appraisals, reports, premise roles or reporters; in 0.7 the scope replaces evaluated_set and not_evaluated.",
+      "if": {"properties": {"wn": {"enum": ["0.1", "0.2", "0.4", "0.5", "0.6"]}}, "required": ["wn"]},
+      "then": {
+        "not": {"anyOf": [{"required": ["scope"]}, {"required": ["appraisals"]}, {"required": ["reports"]}]},
+        "properties": {
+          "arrows": {"items": {"not": {"required": ["reported_by"]}}},
+          "premises": {"items": {"not": {"required": ["role"]}}},
+          "verdicts": {"items": {"not": {"anyOf": [{"required": ["appraisal"]}, {"required": ["asserted"]}]}}}
+        }
+      },
+      "else": {
+        "not": {"anyOf": [{"required": ["evaluated_set"]}, {"required": ["not_evaluated"]}]},
+        "properties": {
+          "verdicts": {"items": {"required": ["appraisal", "asserted"], "if": {"properties": {"verdict": {"const": "reject"}}, "required": ["verdict"]}, "then": {"required": ["reason"]}}}
+        }
+      }
+    },
+    {
+      "$comment": "Sources of 0.1 and 0.2: no premises on a ceiling (WF-14), no limit (WF-20), no counter arrow (WF-23), no not-evaluated grounding (WF-15); a rank may be a numeral string, read with int().",
+      "if": {"properties": {"wn": {"enum": ["0.1", "0.2"]}}, "required": ["wn"]},
+      "then": {
+        "properties": {
+          "ceilings": {"items": {"not": {"required": ["premises"]}}},
+          "arrows": {"items": {"properties": {"limit": {"const": false}}, "not": {"required": ["counter"]}}},
+          "bands": {"items": {"properties": {"boundaries": {"items": {"properties": {"grounding": {"not": {"const": "not-evaluated"}}}}}}}},
+          "claims": {"items": {"properties": {"rank": {"if": {"type": "string"}, "then": {"pattern": "^\\s*[+-]?[0-9]+\\s*$"}}}}}
+        }
+      }
+    },
+    {
+      "$comment": "Sources of 0.4: no counter arrow (WF-23).",
+      "if": {"properties": {"wn": {"const": "0.4"}}, "required": ["wn"]},
+      "then": {"properties": {"arrows": {"items": {"not": {"required": ["counter"]}}}}}
+    },
+    {
+      "$comment": "Sources of 0.4, 0.5, 0.6 and 0.7: every boundary states its grounding (WF-15); a rank is an integer or null (WF-5); a not-evaluated arrow gives its reason, a refuted arrow names its basis, a ceiling cites a premise (WF-16).",
+      "if": {"properties": {"wn": {"enum": ["0.4", "0.5", "0.6", "0.7"]}}, "required": ["wn"]},
+      "then": {
+        "properties": {
+          "bands": {"items": {"properties": {"boundaries": {"items": {"required": ["grounding"]}}}}},
+          "claims": {"items": {"properties": {"rank": {"type": ["integer", "null"]}}}},
+          "arrows": {"items": {"allOf": [
+            {"if": {"properties": {"state": {"const": "not-evaluated"}}, "required": ["state"]}, "then": {"required": ["note"]}},
+            {"if": {"properties": {"state": {"const": "refuted"}}, "required": ["state"]}, "then": {"$ref": "#/$defs/basis"}}
+          ]}},
+          "ceilings": {"items": {"required": ["premises"], "properties": {"premises": {"minItems": 1}}}}
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "id": {"type": "string", "minLength": 1},
+    "name": {"type": "string", "pattern": "\\S"},
+    "text": {"description": "Non-empty literal text (WF-2, WF-4).", "type": "string", "pattern": "\\S"},
+    "premiseRefs": {"type": "array", "items": {"$ref": "#/$defs/id"}},
+    "basis": {"description": "A premise or a note (WF-16, WF-23).", "anyOf": [{"required": ["note"]}, {"required": ["premises"], "properties": {"premises": {"minItems": 1}}}]},
+    "tag": {"description": "A verified property of a record. PROV and IV are not record tags (WF-14).", "type": "string", "minLength": 1, "not": {"enum": ["PROV", "IV"]}},
+    "record": {
+      "type": "object", "additionalProperties": false, "patternProperties": {"^x-": {}}, "required": ["id", "label"],
+      "properties": {
+        "id": {"$ref": "#/$defs/id"},
+        "label": {"$ref": "#/$defs/text"},
+        "tags": {"type": "array", "items": {"$ref": "#/$defs/tag"}},
+        "form": {"description": "WF-2", "enum": ["record", "assertion", "absent"]}
+      }
+    },
+    "assertion": {
+      "description": "A record with no observation point is an assertion (WF-3); its form is not stated.",
+      "type": "object", "additionalProperties": false, "patternProperties": {"^x-": {}}, "required": ["id", "label"],
+      "properties": {
+        "id": {"$ref": "#/$defs/id"},
+        "label": {"$ref": "#/$defs/text"},
+        "tags": {"type": "array", "items": {"$ref": "#/$defs/tag"}}
+      }
+    },
+    "point": {
+      "description": "An observation point, or a capability ring (observed: false). It carries one or more records (§3; WF-31, v0.9): an empty point has no place in the picture.",
+      "type": "object", "additionalProperties": false, "patternProperties": {"^x-": {}}, "required": ["id", "records"],
+      "properties": {
+        "id": {"$ref": "#/$defs/id"},
+        "observed": {"type": "boolean"},
+        "records": {"type": "array", "items": {"$ref": "#/$defs/record"}, "minItems": 1}
+      }
+    },
+    "boundary": {
+      "type": "object", "additionalProperties": false, "patternProperties": {"^x-": {}}, "required": ["id", "label"],
+      "if": {"required": ["declared", "grounding"], "properties": {"declared": {"const": true}}},
+      "then": {"$comment": "WF-15 (v0.9): the class is stated once; `declared: true` reads as asserted-only", "properties": {"grounding": {"const": "asserted-only"}}},
+      "properties": {
+        "id": {"$ref": "#/$defs/id"},
+        "label": {"$ref": "#/$defs/text"},
+        "grounding": {"description": "WF-14, WF-15", "enum": ["asserted-only", "attributed", "attested", "not-evaluated"]},
+        "declared": {"description": "The 0.1 field: true reads as asserted-only. From 0.4 only `grounding` states the class, and beside a `grounding` it may only repeat it (WF-15).", "type": "boolean"},
+        "enforcement": {"type": "boolean"},
+        "points": {"type": "array", "items": {"$ref": "#/$defs/point"}},
+        "assertions": {"type": "array", "items": {"$ref": "#/$defs/assertion"}}
+      }
+    },
+    "band": {
+      "type": "object", "additionalProperties": false, "patternProperties": {"^x-": {}}, "required": ["id", "label", "boundaries"],
+      "properties": {
+        "id": {"$ref": "#/$defs/id"},
+        "label": {"$ref": "#/$defs/text"},
+        "boundaries": {"description": "One or more (§3; WF-32, v0.10): a band is a party's control over its boundaries.", "type": "array", "items": {"$ref": "#/$defs/boundary"}, "minItems": 1}
+      }
+    },
+    "claim": {
+      "type": "object", "additionalProperties": false, "patternProperties": {"^x-": {}}, "required": ["id", "text", "kind"],
+      "properties": {
+        "id": {"$ref": "#/$defs/id"},
+        "text": {"$ref": "#/$defs/text"},
+        "kind": {"$ref": "#/$defs/name"},
+        "rank": {"description": "From 0.4 an integer, or null for an unranked claim (WF-5); in 0.1 and 0.2 read with int(), so a numeral string is accepted (see the version rules above).", "type": ["integer", "null", "string"]},
+        "type": {"description": "A WM 2.0 proposition type (WF-14).", "enum": ["Obs", "Auth", "Inv", "Exec", "Orig", "NonExec"]}
+      }
+    },
+    "threshold": {
+      "description": "A free label, or a structured threshold {k, n} or {t} with an optional label (WF-13, WF-14): one of the two forms, never both, each number an integer as written (v0.9: the checker reads no value by conversion). Whether n equals the number of linked records, k is at most n, the label begins with the derived one, and the bands suffice for t is the checker's.",
+      "oneOf": [
+        {"type": "string", "pattern": "\\S"},
+        {
+          "type": "object", "additionalProperties": false, "patternProperties": {"^x-": {}},
+          "properties": {
+            "k": {"type": "integer", "minimum": 1},
+            "n": {"type": "integer", "minimum": 1},
+            "t": {"type": "integer", "minimum": 0},
+            "label": {"type": "string", "pattern": "\\S"}
+          },
+          "oneOf": [
+            {"required": ["k", "n"], "not": {"required": ["t"]}},
+            {"required": ["t"], "not": {"anyOf": [{"required": ["k"]}, {"required": ["n"]}]}}
+          ]
+        }
+      ]
+    },
+    "arrow": {
+      "type": "object", "additionalProperties": false, "patternProperties": {"^x-": {}}, "required": ["from", "to"],
+      "properties": {
+        "from": {"description": "One record, or two or more distinct records for a linked support (WF-13).", "oneOf": [
+          {"$ref": "#/$defs/id"},
+          {"type": "array", "items": {"$ref": "#/$defs/id"}, "minItems": 2, "uniqueItems": true}
+        ]},
+        "to": {"$ref": "#/$defs/id"},
+        "state": {"description": "WF-7", "enum": ["supported", "unsupported", "not-evaluated", "refuted"]},
+        "counter": {"description": "WF-23: in place of state; not-supplied is stated in the premises, not drawn.", "enum": ["not-evaluated", "resolved-no-defeat", "unresolved-material", "defeating"]},
+        "threshold": {"$ref": "#/$defs/threshold"},
+        "premises": {"$ref": "#/$defs/premiseRefs"},
+        "note": {"type": "string", "pattern": "\\S"},
+        "limit": {"description": "WF-20", "type": "boolean"},
+        "reported_by": {"description": "v0.7 (WF-27): the report or appraisal that establishes this arrow.", "$ref": "#/$defs/id"}
+      },
+      "oneOf": [
+        {"required": ["state"], "not": {"required": ["counter"]}},
+        {"required": ["counter"], "not": {"required": ["state"]}}
+      ],
+      "allOf": [
+        {"$comment": "WF-13: a threshold belongs to a linked support only.",
+         "if": {"properties": {"from": {"type": "string"}}, "required": ["from"]}, "then": {"not": {"required": ["threshold"]}}},
+        {"$comment": "WF-20: a limit is an unsupported arrow from one record that cites a premise.",
+         "if": {"properties": {"limit": {"const": true}}, "required": ["limit"]},
+         "then": {"required": ["state", "premises"], "properties": {"state": {"const": "unsupported"}, "from": {"type": "string"}, "premises": {"minItems": 1}}}},
+        {"$comment": "WF-23: a counter arrow leaves one record and carries no threshold and no limit.",
+         "if": {"required": ["counter"]},
+         "then": {"properties": {"from": {"type": "string"}, "limit": {"const": false}}, "not": {"required": ["threshold"]}}},
+        {"$comment": "WF-23: a not-evaluated counter arrow gives its reason; any other names its basis.",
+         "if": {"properties": {"counter": {"const": "not-evaluated"}}, "required": ["counter"]}, "then": {"required": ["note"]}},
+        {"if": {"properties": {"counter": {"enum": ["resolved-no-defeat", "unresolved-material", "defeating"]}}, "required": ["counter"]},
+         "then": {"$ref": "#/$defs/basis"}}
+      ]
+    },
+    "ceiling": {
+      "type": "object", "additionalProperties": false, "patternProperties": {"^x-": {}}, "required": ["boundary", "kind"],
+      "properties": {
+        "boundary": {"$ref": "#/$defs/id"},
+        "kind": {"$ref": "#/$defs/name"},
+        "above": {"oneOf": [{"$ref": "#/$defs/id"}, {"type": "null"}]},
+        "premises": {"$ref": "#/$defs/premiseRefs"}
+      }
+    },
+    "tie": {
+      "type": "object", "additionalProperties": false, "patternProperties": {"^x-": {}}, "required": ["between"],
+      "properties": {
+        "between": {"type": "array", "items": {"$ref": "#/$defs/id"}, "minItems": 2, "maxItems": 2},
+        "established": {"type": "boolean"},
+        "label": {"type": "string", "pattern": "\\S"}
+      }
+    },
+    "coverage": {
+      "description": "A free label, or the structured form: channels, an interval, a cutoff, from which the label is derived. Never both: given beside the structured form, a label would stand in its place (WF-30, v0.9; WF-14). `channels`, where given, names at least one channel (v0.10): an empty list beside an interval was shown by no output. One entry per boundary is the checker's.",
+      "type": "object", "additionalProperties": false, "patternProperties": {"^x-": {}}, "required": ["boundary"],
+      "properties": {
+        "boundary": {"$ref": "#/$defs/id"},
+        "label": {"type": "string", "pattern": "\\S"},
+        "channels": {"type": "array", "items": {"type": "string", "pattern": "\\S"}, "minItems": 1},
+        "interval": {"type": "string", "pattern": "\\S"},
+        "cutoff": {"type": "string", "pattern": "\\S"}
+      },
+      "oneOf": [
+        {"required": ["label"], "not": {"anyOf": [{"required": ["channels"]}, {"required": ["interval"]}, {"required": ["cutoff"]}]}},
+        {"not": {"required": ["label"]},
+         "anyOf": [{"required": ["channels"]}, {"required": ["interval"]}, {"required": ["cutoff"]}]}
+      ]
+    },
+    "downgrade": {
+      "type": "object", "additionalProperties": false, "patternProperties": {"^x-": {}}, "required": ["from", "to"],
+      "properties": {"from": {"$ref": "#/$defs/id"}, "to": {"$ref": "#/$defs/id"}}
+    },
+    "premise": {
+      "type": "object", "additionalProperties": false, "patternProperties": {"^x-": {}}, "required": ["id", "text"],
+      "properties": {"id": {"$ref": "#/$defs/id"}, "text": {"$ref": "#/$defs/text"},
+                     "role": {"description": "v0.7 (WF-21): the premise is the closure of the channel set, or the functioning of capture over the interval.", "enum": ["closure", "capture"]}}
+    },
+    "verdict": {
+      "description": "v0.6: WEXP's verdict on one claim, with an optional reason. v0.7: the appraisal it projects and the typed asserted claim; a rejection states its reason.",
+      "type": "object", "additionalProperties": false, "patternProperties": {"^x-": {}}, "required": ["claim", "verdict"],
+      "properties": {"claim": {"$ref": "#/$defs/id"}, "verdict": {"enum": ["accept", "downgrade", "reject"]}, "reason": {"$ref": "#/$defs/text"},
+                     "appraisal": {"$ref": "#/$defs/id"},
+                     "asserted": {"description": "v0.7 (WF-26): the typed asserted claim in WEXP's tuple notation (WEXP Core -02 §4.4, §5), a content base and a set of qualifiers, e.g. (execution, {PROV, IV}). The schema checks the names; the checker refuses a qualifier given twice and a downgrade or acceptance of an inadmissible claim (PROV with another base than execution).", "type": "string", "pattern": "^\\(\\s*(observation|intent|invocation|execution)\\s*,\\s*\\{\\s*((PROV|IV)(\\s*,\\s*(PROV|IV))?)?\\s*\\}\\s*\\)$"}}
+    },
+    "appraisal": {
+      "description": "v0.7 (WF-26): one WEXP appraisal, named by its result contract.",
+      "type": "object", "additionalProperties": false, "patternProperties": {"^x-": {}}, "required": ["id", "semantics", "profile", "target", "context"],
+      "properties": {"id": {"$ref": "#/$defs/id"}, "semantics": {"enum": ["wexp-core-2"]}, "profile": {"$ref": "#/$defs/text"}, "target": {"$ref": "#/$defs/text"},
+                     "context": {"$ref": "#/$defs/text"}, "ref": {"$ref": "#/$defs/text"}}
+    },
+    "report": {
+      "description": "v0.7 (WF-27): a separately established finding, such as a CBEE report or another appraisal.",
+      "type": "object", "additionalProperties": false, "patternProperties": {"^x-": {}}, "required": ["id", "kind"],
+      "properties": {"id": {"$ref": "#/$defs/id"}, "kind": {"$ref": "#/$defs/text"}, "ref": {"$ref": "#/$defs/text"}}
+    },
+    "scope": {
+      "description": "v0.7 (WF-22): materials considered, claims in scope, and what was not evaluated.",
+      "type": "object", "additionalProperties": false, "patternProperties": {"^x-": {}},
+      "properties": {"materials": {"type": "array", "items": {"$ref": "#/$defs/id"}}, "claims": {"type": "array", "items": {"$ref": "#/$defs/id"}},
+                     "not_evaluated": {"$ref": "#/$defs/scope_not_evaluated"}}
+    },
+    "scope_not_evaluated": {
+      "type": "object", "additionalProperties": false, "patternProperties": {"^x-": {}},
+      "properties": {"claims": {"type": "array", "items": {"$ref": "#/$defs/id"}},
+                     "pairs": {"type": "array", "items": {"type": "array", "items": {"$ref": "#/$defs/id"}, "minItems": 2, "maxItems": 2}},
+                     "items": {"type": "array", "items": {"$ref": "#/$defs/text"}}}
+    }
+  }
+}

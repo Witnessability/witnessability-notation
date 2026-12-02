@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1039 340" width="1039" height="340" class="wn" role="img" aria-labelledby="wn-submission-received-7c8b29-title wn-submission-received-7c8b29-desc" data-wn="0.7">
+<title id="wn-submission-received-7c8b29-title">Submission received / decision issued</title><desc id="wn-submission-received-7c8b29-desc">Boundary diagram: Submission received / decision issued. Action: An applicant submits a noticeboard request under reference NB-42.. Bands: Noticeboard intake office: Submission register (attributed). Records: Intake receipt NB-42 (record at Submission register). Observation points, their records in the order they were produced: Submission register, point 1 of 1: Intake receipt NB-42. Claims by kind, stronger first: receipt: “The office received NB-42.”; decision: “A decision was issued on NB-42.”. Findings: Intake receipt NB-42 → “The office received NB-42.”: supported (P1, P2); Intake receipt NB-42 → “A decision was issued on NB-42.”: unsupported (P3). Evaluator: Applicant&#x27;s records clerk (fictional); materials considered: Intake receipt NB-42; claims in scope: “The office received NB-42.”, “A decision was issued on NB-42.”. No verdict is stated for: “The office received NB-42.”, “A decision was issued on NB-42.” (no verdict is not an acceptance). Premises: P1 The clerk accepts the intake office&#x27;s identity and attributes the receipt and register description to it.; P2 The receipt names NB-42 and is emitted only after the register accepts that submission.; P3 The receipt records intake only. A decision is issued in a separate process, for which the clerk has no record.. Witnessability Notation v0.7.</desc>
+<style>
+.wn{font-family:'IBM Plex Sans',Arial,sans-serif;color:var(--wn-ink,#141412)}
+.wn-mono{font-family:'IBM Plex Mono',Menlo,monospace}
+.wn-claim{font-size:13px}
+.wn-rec{font-size:12px}
+.wn-eyebrow{font-size:11px;letter-spacing:.08em;text-transform:uppercase;fill:var(--wn-secondary,#5B5853)}
+.wn-label{font-size:11px;fill:var(--wn-secondary,#5B5853)}
+.wn-prem{font-size:11px;fill:var(--wn-secondary,#5B5853)}
+.wn-ink{fill:currentColor}
+.wn-sec{fill:var(--wn-secondary,#5B5853)}
+.wn-line{stroke:currentColor;stroke-width:1;fill:none}
+.wn-declared{stroke-dasharray:4 3}
+.wn-tie{stroke:var(--wn-secondary,#5B5853);stroke-width:1;fill:none}
+.wn-tie-unestablished{stroke-dasharray:6 3}
+.wn-sq{fill:var(--wn-paper,#F6F3EE);stroke:var(--wn-secondary,#5B5853);stroke-width:1}
+.wn-junction{fill:currentColor;stroke:none}
+.wn-arrow{stroke:currentColor;stroke-width:1.5;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.wn-noteval{stroke-dasharray:0.5 4}
+.wn-band{fill:var(--wn-tint,#EAE5DC)}
+.wn-point{fill:var(--wn-accent,#9A3B26)}
+.wn-ring{fill:var(--wn-paper,#F6F3EE);stroke:var(--wn-accent,#9A3B26);stroke-width:1.5}
+.wn-box{fill:var(--wn-paper,#F6F3EE);stroke:currentColor;stroke-width:1}
+.wn-assertion{stroke-dasharray:4 3}
+.wn-absent{stroke-dasharray:1 3}
+.wn-rule{stroke:var(--wn-line,#D4D0C9);stroke-width:1}
+.wn-bar{stroke:currentColor;stroke-width:2}
+</style>
+<defs><marker id="wn-submission-received-7c8b29-head" orient="auto" markerWidth="5" markerHeight="5" refX="2" refY="2" overflow="visible" markerUnits="strokeWidth"><path d="M0 0 L4 2 L0 4 Z" fill="currentColor" stroke="none"/></marker><marker id="wn-submission-received-7c8b29-head-open" orient="auto" markerWidth="5" markerHeight="5" refX="2" refY="2" overflow="visible" markerUnits="strokeWidth"><path d="M0 0 L4 2 L0 4 Z" style="fill:var(--wn-paper,#F6F3EE);stroke:currentColor;stroke-width:0.9;stroke-dasharray:none"/></marker></defs>
+<rect x="24" y="41.0" width="523" height="114.0" class="wn-band"/>
+<line x1="299" y1="91.0" x2="299" y2="143.0" class="wn-line"/>
+<line x1="303" y1="117.0" x2="315" y2="117.0" class="wn-line"/>
+<rect x="315" y="103.0" width="164" height="28" class="wn-box"/>
+<text x="325" y="121.0" class="wn-mono wn-rec wn-ink">Intake receipt NB-42</text>
+<circle cx="299" cy="117.0" r="4" class="wn-point"/>
+<path d="M 479.0 117.0 L 731.0 117.0" class="wn-arrow" marker-end="url(#wn-submission-received-7c8b29-head)"/>
+<text x="728.0" y="109.0" class="wn-mono wn-label" text-anchor="end">supported · P1, P2</text>
+<path d="M 479.0 126.0 L 561.0 126.0 L 561.0 173.0 L 731.0 173.0" class="wn-arrow" marker-end="url(#wn-submission-received-7c8b29-head)"/>
+<path d="M 710.0 179.0 L 722.0 167.0" class="wn-arrow"/>
+<text x="728.0" y="165.0" class="wn-mono wn-label" text-anchor="end">unsupported</text>
+<text x="728.0" y="189.0" class="wn-mono wn-label" text-anchor="end">P3</text>
+<text x="36.0" y="62.0" class="wn-mono wn-eyebrow" text-anchor="start">Noticeboard intake office</text>
+<text x="36.0" y="82.0" class="wn-mono wn-eyebrow" text-anchor="start">action</text>
+<text x="36" y="104.0" class="wn-mono wn-claim wn-ink"><tspan x="36" dy="0">An applicant submits a</tspan><tspan x="36" dy="18">noticeboard request under</tspan><tspan x="36" dy="18">reference NB-42.</tspan></text>
+<text x="299.0" y="82.0" class="wn-mono wn-eyebrow" text-anchor="start">Submission register · attributed</text>
+<text x="735.0" y="101.0" class="wn-mono wn-eyebrow" text-anchor="start">kind · receipt</text>
+<text x="735.0" y="157.0" class="wn-mono wn-eyebrow" text-anchor="start">kind · decision</text>
+<text x="735" y="121.0" class="wn-mono wn-claim wn-ink" data-claim="received"><tspan x="735" dy="0">The office received NB-42.</tspan></text>
+<text x="735" y="177.0" class="wn-mono wn-claim wn-ink" data-claim="issued"><tspan x="735" dy="0">A decision was issued on NB-42.</tspan></text>
+<line x1="24" y1="222.0" x2="1015" y2="222.0" class="wn-rule"/>
+<text x="24.0" y="243.0" class="wn-mono wn-eyebrow" text-anchor="start">premises and scope</text>
+<text x="24.0" y="263.0" class="wn-mono wn-prem" text-anchor="start">Applicant&#x27;s records clerk (fictional) evaluator · materials: Intake receipt NB-42 · claims in scope: all drawn</text>
+<text x="24.0" y="279.0" class="wn-mono wn-prem" text-anchor="start">P1   The clerk accepts the intake office&#x27;s identity and attributes the receipt and register description to it.</text>
+<text x="24.0" y="295.0" class="wn-mono wn-prem" text-anchor="start">P2   The receipt names NB-42 and is emitted only after the register accepts that submission.</text>
+<text x="24.0" y="311.0" class="wn-mono wn-prem" text-anchor="start">P3   The receipt records intake only. A decision is issued in a separate process, for which the clerk has no record.</text>
+</svg>

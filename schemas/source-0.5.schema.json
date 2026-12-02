@@ -1,0 +1,221 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://witnessability.io/ns/wn/source.schema.json",
+  "title": "Witnessability Notation source (wn 0.1, 0.2, 0.4 and 0.5)",
+  "$comment": "Dedicated to the public domain under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/), as the notation's vocabulary and shapes are (Specification v0.5 §13, erratum E-16). Witnessability Notation, witnessability.io.",
+  "description": "The structure of one diagram source (Specification v0.5 §12, Source format): fields, types, closed value sets, required fields, and the rules of §6 that depend on the source version alone. Rules that need references between parts of the document or arithmetic over it (ids, ranks, ceilings, downgrades, thresholds, bands) stay with the reference checker, `python3 -m wn check`. The boundary between the two is stated in schema/SCHEMA-BOUNDARY.md. Informative; generator 0.5.1, 12 November 2026.",
+  "type": "object",
+  "required": ["wn"],
+  "additionalProperties": false,
+  "properties": {
+    "wn": {"description": "Source version (WF-14). A string: 0.10 would read as 0.1 if it were a number.", "type": "string", "enum": ["0.1", "0.2", "0.4", "0.5"]},
+    "title": {"type": "string"},
+    "action": {"type": "string"},
+    "kinds": {"description": "Explicit order of claim kinds (G-4).", "type": "array", "items": {"$ref": "#/$defs/name"}},
+    "bands": {"type": "array", "items": {"$ref": "#/$defs/band"}},
+    "claims": {"type": "array", "items": {"$ref": "#/$defs/claim"}},
+    "arrows": {"type": "array", "items": {"$ref": "#/$defs/arrow"}},
+    "ceilings": {"type": "array", "items": {"$ref": "#/$defs/ceiling"}},
+    "ties": {"type": "array", "items": {"$ref": "#/$defs/tie"}},
+    "coverage": {"type": "array", "items": {"$ref": "#/$defs/coverage"}},
+    "downgrade": {"type": "array", "items": {"$ref": "#/$defs/downgrade"}},
+    "premises": {"type": "array", "items": {"$ref": "#/$defs/premise"}},
+    "evaluator": {"type": "string", "pattern": "\\S"},
+    "evaluated_set": {"type": "array", "items": {"$ref": "#/$defs/id"}},
+    "not_evaluated": {"type": "array", "items": {"type": "string", "pattern": "\\S"}},
+    "reliance": {"type": "boolean"}
+  },
+  "allOf": [
+    {
+      "$comment": "Sources of 0.1 and 0.2: no premises on a ceiling (WF-14), no limit (WF-20), no counter arrow (WF-23), no not-evaluated grounding (N-15, WF-15); a rank may be a numeral string, read with int().",
+      "if": {"properties": {"wn": {"enum": ["0.1", "0.2"]}}, "required": ["wn"]},
+      "then": {
+        "properties": {
+          "ceilings": {"items": {"not": {"required": ["premises"]}}},
+          "arrows": {"items": {"properties": {"limit": {"const": false}}, "not": {"required": ["counter"]}}},
+          "bands": {"items": {"properties": {"boundaries": {"items": {"properties": {"grounding": {"not": {"const": "not-evaluated"}}}}}}}},
+          "claims": {"items": {"properties": {"rank": {"if": {"type": "string"}, "then": {"pattern": "^\\s*[+-]?[0-9]+\\s*$"}}}}}
+        }
+      }
+    },
+    {
+      "$comment": "Sources of 0.4: no counter arrow (WF-23).",
+      "if": {"properties": {"wn": {"const": "0.4"}}, "required": ["wn"]},
+      "then": {"properties": {"arrows": {"items": {"not": {"required": ["counter"]}}}}}
+    },
+    {
+      "$comment": "Sources of 0.4 and 0.5: every boundary states its grounding (WF-15); a rank is an integer or null (WF-5); a not-evaluated arrow gives its reason, a refuted arrow names its basis, a ceiling cites a premise (WF-16).",
+      "if": {"properties": {"wn": {"enum": ["0.4", "0.5"]}}, "required": ["wn"]},
+      "then": {
+        "properties": {
+          "bands": {"items": {"properties": {"boundaries": {"items": {"required": ["grounding"]}}}}},
+          "claims": {"items": {"properties": {"rank": {"type": ["integer", "null"]}}}},
+          "arrows": {"items": {"allOf": [
+            {"if": {"properties": {"state": {"const": "not-evaluated"}}, "required": ["state"]}, "then": {"required": ["note"]}},
+            {"if": {"properties": {"state": {"const": "refuted"}}, "required": ["state"]}, "then": {"$ref": "#/$defs/basis"}}
+          ]}},
+          "ceilings": {"items": {"required": ["premises"], "properties": {"premises": {"minItems": 1}}}}
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "id": {"type": "string", "minLength": 1},
+    "name": {"type": "string", "pattern": "\\S"},
+    "text": {"description": "Non-empty literal text (WF-2, WF-4).", "type": "string", "pattern": "\\S"},
+    "premiseRefs": {"type": "array", "items": {"$ref": "#/$defs/id"}},
+    "basis": {"description": "A premise or a note (WF-16, WF-23).", "anyOf": [{"required": ["note"]}, {"required": ["premises"], "properties": {"premises": {"minItems": 1}}}]},
+    "tag": {"description": "A verified property of a record. PROV and IV are not record tags (WF-14).", "type": "string", "minLength": 1, "not": {"enum": ["PROV", "IV"]}},
+    "record": {
+      "type": "object", "additionalProperties": false, "required": ["id", "label"],
+      "properties": {
+        "id": {"$ref": "#/$defs/id"},
+        "label": {"$ref": "#/$defs/text"},
+        "tags": {"type": "array", "items": {"$ref": "#/$defs/tag"}},
+        "form": {"description": "WF-2", "enum": ["record", "assertion", "absent"]}
+      }
+    },
+    "assertion": {
+      "description": "A record with no observation point is an assertion (WF-3); its form is not stated.",
+      "type": "object", "additionalProperties": false, "required": ["id", "label"],
+      "properties": {
+        "id": {"$ref": "#/$defs/id"},
+        "label": {"$ref": "#/$defs/text"},
+        "tags": {"type": "array", "items": {"$ref": "#/$defs/tag"}}
+      }
+    },
+    "point": {
+      "type": "object", "additionalProperties": false, "required": ["id"],
+      "properties": {
+        "id": {"$ref": "#/$defs/id"},
+        "observed": {"type": "boolean"},
+        "records": {"type": "array", "items": {"$ref": "#/$defs/record"}}
+      }
+    },
+    "boundary": {
+      "type": "object", "additionalProperties": false, "required": ["id", "label"],
+      "properties": {
+        "id": {"$ref": "#/$defs/id"},
+        "label": {"$ref": "#/$defs/text"},
+        "grounding": {"description": "WF-14, WF-15", "enum": ["asserted-only", "attributed", "attested", "not-evaluated"]},
+        "declared": {"description": "The 0.1 field; from 0.4 it does not state the grounding (WF-15).", "type": "boolean"},
+        "enforcement": {"type": "boolean"},
+        "points": {"type": "array", "items": {"$ref": "#/$defs/point"}},
+        "assertions": {"type": "array", "items": {"$ref": "#/$defs/assertion"}}
+      }
+    },
+    "band": {
+      "type": "object", "additionalProperties": false, "required": ["id", "label"],
+      "properties": {
+        "id": {"$ref": "#/$defs/id"},
+        "label": {"$ref": "#/$defs/text"},
+        "boundaries": {"type": "array", "items": {"$ref": "#/$defs/boundary"}}
+      }
+    },
+    "claim": {
+      "type": "object", "additionalProperties": false, "required": ["id", "text", "kind"],
+      "properties": {
+        "id": {"$ref": "#/$defs/id"},
+        "text": {"$ref": "#/$defs/text"},
+        "kind": {"$ref": "#/$defs/name"},
+        "rank": {"description": "From 0.4 an integer, or null for an unranked claim (WF-5, D-10); in 0.1 and 0.2 read with int(), so a numeral string is accepted (see the version rules above).", "type": ["integer", "null", "string"]},
+        "type": {"description": "A WM 2.0 proposition type (WF-14).", "enum": ["Obs", "Auth", "Inv", "Exec", "Orig", "NonExec"]}
+      }
+    },
+    "threshold": {
+      "description": "A free label, or a structured threshold {k, n} or {t} with an optional label (WF-13, WF-14). Whether n equals the number of linked records, k is at most n, the label begins with the derived one, and the bands suffice for t is the checker's.",
+      "oneOf": [
+        {"type": "string", "minLength": 1},
+        {
+          "type": "object", "additionalProperties": false,
+          "properties": {
+            "k": {"type": "integer", "minimum": 1},
+            "n": {"type": "integer", "minimum": 1},
+            "t": {"type": "integer", "minimum": 0},
+            "label": {"type": "string", "minLength": 1}
+          },
+          "oneOf": [
+            {"required": ["k", "n"], "not": {"required": ["t"]}},
+            {"required": ["t"], "not": {"anyOf": [{"required": ["k"]}, {"required": ["n"]}]}}
+          ]
+        }
+      ]
+    },
+    "arrow": {
+      "type": "object", "additionalProperties": false, "required": ["from", "to"],
+      "properties": {
+        "from": {"description": "One record, or two or more distinct records for a linked support (WF-13).", "oneOf": [
+          {"$ref": "#/$defs/id"},
+          {"type": "array", "items": {"$ref": "#/$defs/id"}, "minItems": 2, "uniqueItems": true}
+        ]},
+        "to": {"$ref": "#/$defs/id"},
+        "state": {"description": "WF-7", "enum": ["supported", "unsupported", "not-evaluated", "refuted"]},
+        "counter": {"description": "WF-23: in place of state; not-supplied is stated in the premises, not drawn.", "enum": ["not-evaluated", "resolved-no-defeat", "unresolved-material", "defeating"]},
+        "threshold": {"$ref": "#/$defs/threshold"},
+        "premises": {"$ref": "#/$defs/premiseRefs"},
+        "note": {"type": "string", "pattern": "\\S"},
+        "limit": {"description": "WF-20", "type": "boolean"}
+      },
+      "oneOf": [
+        {"required": ["state"], "not": {"required": ["counter"]}},
+        {"required": ["counter"], "not": {"required": ["state"]}}
+      ],
+      "allOf": [
+        {"$comment": "WF-13: a threshold belongs to a linked support only.",
+         "if": {"properties": {"from": {"type": "string"}}, "required": ["from"]}, "then": {"not": {"required": ["threshold"]}}},
+        {"$comment": "WF-20: a limit is an unsupported arrow from one record that cites a premise.",
+         "if": {"properties": {"limit": {"const": true}}, "required": ["limit"]},
+         "then": {"required": ["state", "premises"], "properties": {"state": {"const": "unsupported"}, "from": {"type": "string"}, "premises": {"minItems": 1}}}},
+        {"$comment": "WF-23: a counter arrow leaves one record and carries no threshold and no limit.",
+         "if": {"required": ["counter"]},
+         "then": {"properties": {"from": {"type": "string"}, "limit": {"const": false}}, "not": {"required": ["threshold"]}}},
+        {"$comment": "WF-23: a not-evaluated counter arrow gives its reason; any other names its basis.",
+         "if": {"properties": {"counter": {"const": "not-evaluated"}}, "required": ["counter"]}, "then": {"required": ["note"]}},
+        {"if": {"properties": {"counter": {"enum": ["resolved-no-defeat", "unresolved-material", "defeating"]}}, "required": ["counter"]},
+         "then": {"$ref": "#/$defs/basis"}}
+      ]
+    },
+    "ceiling": {
+      "type": "object", "additionalProperties": false, "required": ["boundary", "kind"],
+      "properties": {
+        "boundary": {"$ref": "#/$defs/id"},
+        "kind": {"$ref": "#/$defs/name"},
+        "above": {"oneOf": [{"$ref": "#/$defs/id"}, {"type": "null"}]},
+        "premises": {"$ref": "#/$defs/premiseRefs"}
+      }
+    },
+    "tie": {
+      "type": "object", "additionalProperties": false, "required": ["between"],
+      "properties": {
+        "between": {"type": "array", "items": {"$ref": "#/$defs/id"}, "minItems": 2, "maxItems": 2},
+        "established": {"type": "boolean"},
+        "label": {"type": "string", "pattern": "\\S"}
+      }
+    },
+    "coverage": {
+      "description": "A label, or channels, an interval or a cutoff (WF-14).",
+      "type": "object", "additionalProperties": false, "required": ["boundary"],
+      "properties": {
+        "boundary": {"$ref": "#/$defs/id"},
+        "label": {"type": "string", "pattern": "\\S"},
+        "channels": {"type": "array", "items": {"type": "string", "minLength": 1}},
+        "interval": {"type": "string", "pattern": "\\S"},
+        "cutoff": {"type": "string", "pattern": "\\S"}
+      },
+      "anyOf": [
+        {"required": ["label"]},
+        {"required": ["channels"], "properties": {"channels": {"minItems": 1}}},
+        {"required": ["interval"]},
+        {"required": ["cutoff"]}
+      ]
+    },
+    "downgrade": {
+      "type": "object", "additionalProperties": false, "required": ["from", "to"],
+      "properties": {"from": {"$ref": "#/$defs/id"}, "to": {"$ref": "#/$defs/id"}}
+    },
+    "premise": {
+      "type": "object", "additionalProperties": false, "required": ["id", "text"],
+      "properties": {"id": {"$ref": "#/$defs/id"}, "text": {"$ref": "#/$defs/text"}}
+    }
+  }
+}

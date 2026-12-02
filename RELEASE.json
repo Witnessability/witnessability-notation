@@ -1,0 +1,90 @@
+{
+  "notation_version": "0.10",
+  "status": "informative draft",
+  "tag": "v0.10",
+  "source_format": "0.7",
+  "reference_generator_version": "0.10.1",
+  "edition_page": "https://witnessability.io/notation/0.10/",
+  "kit": {
+    "fixed_reader_url": "https://reader.witnessability.io/downloads/witnessability-notation-kit-0.10.zip",
+    "original_sha256": "673431703fc47dd8c3b8586a470efa5dc5d03fbef6bd0f668252e4cf35675009",
+    "original_bytes": 563730,
+    "scope": "Original edition before personalization. Use the delivered manifest for a personal copy."
+  },
+  "errata": [
+    {
+      "id": "E-17",
+      "approved": "2026-12-02",
+      "section": "12",
+      "correction": "Conformance includes WF-32."
+    }
+  ],
+  "canonical_assets": {
+    "vocabulary/wn.ttl": "https://witnessability.io/ns/wn.ttl",
+    "vocabulary/context.jsonld": "https://witnessability.io/ns/wn.jsonld",
+    "schemas/source.schema.json": "https://witnessability.io/ns/wn/source.schema.json",
+    "schemas/source-0.5.schema.json": "https://witnessability.io/ns/wn/source-0.5.schema.json"
+  },
+  "files": {
+    "CHANGES.md": {
+      "bytes": 1172,
+      "sha256": "fb5895b456e02e38d2fff645a8e5e674add4dd443cf54dd1208eeb657e1bfab2"
+    },
+    "NOTICE.md": {
+      "bytes": 1079,
+      "sha256": "5de4a550210915c6b3dd116974626032fd4a340ac8e800cdec5a0b633ba290a3"
+    },
+    "README.md": {
+      "bytes": 2980,
+      "sha256": "f62f150d4290d4f58383a5e01f606c7c3d4ef9c9ddc3337a5fe3dd830b7eac47"
+    },
+    "examples/README.md": {
+      "bytes": 2220,
+      "sha256": "0f4d2501a5f2cfa7cdce58ffbf6f9489ce9a748e4aebec8220e4466dcbcd9974"
+    },
+    "examples/empty-band.invalid.json": {
+      "bytes": 1644,
+      "sha256": "7e6cc7d3014a1959e5a88c0e31e369ce9dea0c680e5cc3a6776d9be0cce0886a"
+    },
+    "examples/submission-received.json": {
+      "bytes": 1568,
+      "sha256": "f85cfaef47f38b6b6eaa632bef8b0bb2f425fcdd95e3eb5a2c45eee0af87ac2d"
+    },
+    "examples/submission-received.svg": {
+      "bytes": 6515,
+      "sha256": "6b84353acca03063a0f3ca34145dcb5578d72458da5db518ab86174964de8167"
+    },
+    "licenses/LICENSE-Apache-2.0.txt": {
+      "bytes": 11358,
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+    },
+    "licenses/LICENSE-CC-BY-4.0.txt": {
+      "bytes": 18657,
+      "sha256": "9ba9550ad48438d0836ddab3da480b3b69ffa0aac7b7878b5a0039e7ab429411"
+    },
+    "licenses/LICENSE-CC0-1.0.txt": {
+      "bytes": 7048,
+      "sha256": "a2010f343487d3f7618affe54f789f5487602331c0a8d03f49e9a7c547cf0499"
+    },
+    "schemas/source-0.5.schema.json": {
+      "bytes": 12635,
+      "sha256": "75b73e1f98524df05e99c2131c9d3a3e385d81cac5987c5155e507bd92febffe"
+    },
+    "schemas/source.schema.json": {
+      "bytes": 20055,
+      "sha256": "1993d3fb8a235096da8cd56331ecaf06fe3c72fc2ea4ac82bac8f020693f2c61"
+    },
+    "tools/verify_release.py": {
+      "bytes": 2204,
+      "sha256": "31b10736abe49c2afb294f67862aef6c767f808b0e1bf9d0692bc6df3259485a"
+    },
+    "vocabulary/context.jsonld": {
+      "bytes": 4463,
+      "sha256": "92558c761d1cb5b3d13c26d7a4c06792792f0d4485b8e54a67adc5946edf42e3"
+    },
+    "vocabulary/wn.ttl": {
+      "bytes": 15235,
+      "sha256": "3c7fd918dcd48d3daac15613b8dbd98b021f998b1ad0049fa675e877e068f70d"
+    }
+  }
+}
